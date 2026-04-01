@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Redo Sales · Feb–March 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:             #0D0D0D;
+      --surface:        #1A1A18;
+      --surface-2:      #232321;
+      --border:         rgba(255,255,255,0.08);
+      --text-primary:   #FFFFFF;
+      --text-secondary: #9B9A96;
+      --text-tertiary:  #5A5955;
+      --orange:  #E8602C;
+      --blue:    #5B8CF5;
+      --green:   #4CAF82;
+      --purple:  #A87FD4;
+      --red:     #E05252;
+      --yellow:  #E8C94A;
+    }
+
+    html, body {
+      width: 100%; height: 100%;
+      background: var(--bg);
+      font-family: 'Inter', sans-serif;
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .deck { width: 1280px; margin: 0 auto; position: relative; }
+
+    .slide {
+      width: 1280px;
+      min-height: 720px;
+      padding: 44px 56px 36px;
+      display: none;
+      flex-direction: column;
+    }
+    .slide.active { display: flex; }
+
+    /* ── Navigation ── */
+    .nav {
+      display: flex; align-items: center; justify-content: center;
+      gap: 16px; padding: 16px 0 22px;
+    }
+    .nav-btn {
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text-secondary); font-family: 'Inter', sans-serif;
+      font-size: 12px; font-weight: 500; padding: 7px 18px;
+      border-radius: 6px; cursor: pointer;
+      transition: background .15s, color .15s, border-color .15s;
+      letter-spacing: .02em;
+    }
+    .nav-btn:hover { background: #232321; color: #fff; border-color: rgba(255,255,255,.18); }
+    .nav-btn:disabled { opacity: .22; cursor: default; pointer-events: none; }
+
+    .dots { display: flex; gap: 8px; align-items: center; }
+    .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--text-tertiary); cursor: pointer;
+      transition: background .2s, transform .2s;
+    }
+    .dot.active { background: var(--orange); transform: scale(1.4); }
+
+    /* ── Shared header ── */
+    .header {
+      display: flex; align-items: flex-start;
+      justify-content: space-between; margin-bottom: 32px;
+    }
+    .eyebrow {
+      font-size: 10px; font-weight: 600; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--orange); margin-bottom: 6px;
+    }
+    h1 {
+      font-family: 'Instrument Serif', serif;
+      font-size: 30px; font-weight: 400; color: var(--text-primary); line-height: 1.2;
+    }
+
+    /* ── KPI pills ── */
+    .kpis { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    .kpi-pill {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 6px; padding: 8px 14px;
+    }
+    .kpi-pill.accent { border-left: 3px solid var(--green); }
+    .kpi-pill.warn   { border-left: 3px solid var(--orange); }
+    .kpi-dot  { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .kpi-label { font-size: 11px; font-weight: 500; color: var(--text-secondary); letter-spacing: .04em; }
+    .kpi-value { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+    .kpi-sub   { font-size: 11px; color: var(--text-tertiary); }
+    .kpi-value.green  { color: var(--green); }
+    .kpi-value.orange { color: var(--orange); }
+
+    /* ── Stat callout (full-width accent) ── */
+    .stat-callout {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-left: 3px solid var(--green); border-radius: 6px;
+      padding: 10px 18px; align-self: flex-start;
+    }
+    .stat-callout-label  { font-size: 11px; font-weight: 500; color: var(--text-secondary); letter-spacing: .04em; }
+    .stat-callout-value  { font-family: 'Instrument Serif', serif; font-size: 22px; color: var(--green); line-height: 1; }
+    .stat-callout-sub    { font-size: 10px; color: var(--text-tertiary); }
+
+    /* ── Chart wrapper ── */
+    .chart-wrapper {
+      flex: 1; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 24px 28px 20px;
+      display: flex; flex-direction: column;
+    }
+    .chart-title-row {
+      display: flex; align-items: center;
+      justify-content: space-between; margin-bottom: 16px;
+    }
+    .chart-title {
+      font-size: 11px; font-weight: 600; letter-spacing: .08em;
+      text-transform: uppercase; color: var(--text-secondary);
+    }
+    .legend { display: flex; gap: 18px; flex-wrap: wrap; }
+    .legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-secondary); }
+    .legend-swatch { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+    .chart-canvas-wrap { flex: 1; position: relative; min-height: 380px; }
+
+    /* ── Footer ── */
+    .footer {
+      margin-top: 16px; display: flex;
+      align-items: center; justify-content: space-between;
+    }
+    .footer-brand { font-family: 'Instrument Serif', serif; font-size: 13px; color: var(--text-tertiary); font-style: italic; }
+    .footer-date  { font-size: 11px; color: var(--text-tertiary); }
+
+    /* Slide-specific tweaks */
+    #slide2  .chart-canvas-wrap { min-height: 420px; }
+    #slide5  .chart-canvas-wrap { min-height: 460px; }
+
+    /* ── Run-Rate slide (light theme) ── */
+    .slide--light {
+      background: #EDF0F4;
+      padding: 40px 64px 32px;
+    }
+    .rr-eyebrow {
+      font-size: 13px; font-weight: 400;
+      color: #6B6B68; letter-spacing: 0.02em;
+      margin-bottom: 10px;
+    }
+    .rr-headline {
+      font-family: 'Instrument Serif', serif;
+      font-size: 62px; font-weight: 400;
+      color: #0D0D0D; line-height: 1.08;
+      margin-bottom: 28px;
+      max-width: 900px;
+    }
+    .rr-card {
+      flex: 1;
+      background: #FFFFFF;
+      border-radius: 10px;
+      border: 1px solid rgba(0,0,0,0.07);
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      padding: 22px 28px 16px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .rr-card-title {
+      font-size: 12px; font-weight: 500;
+      color: #3A3A38; margin-bottom: 4px;
+    }
+    .rr-close {
+      position: absolute; top: 12px; right: 14px;
+      width: 22px; height: 22px;
+      border: 1px solid #D0D0CC; border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
+      color: #999; font-size: 12px; cursor: pointer;
+      background: #fff;
+    }
+    .rr-canvas-wrap {
+      flex: 1; position: relative; min-height: 340px;
+    }
+    .rr-footer {
+      margin-top: 20px;
+      display: flex; flex-direction: column;
+      align-items: center; gap: 4px;
+    }
+    .redo-logo-badge {
+      background: #0D0D0D;
+      color: #FFFFFF;
+      font-family: 'Inter', sans-serif;
+      font-size: 11px; font-weight: 700;
+      letter-spacing: 0.12em;
+      padding: 5px 12px;
+      border-radius: 4px;
+    }
+    .rr-confidential {
+      font-size: 10px; color: #9B9A96; letter-spacing: 0.04em;
+    }
+  </style>
+</head>
+<body>
+<div class="deck">
+
+<!-- ═══════════════ SLIDE RR — Run-Rate Headline ═══════════════ -->
+<div class="slide slide--light active" id="slideRR">
+  <div class="rr-eyebrow">March 2026</div>
+  <h1 class="rr-headline">ReLo crossed $100M for the first time<br>in a non-holiday month</h1>
+  <div class="rr-card">
+    <div class="rr-card-title">Total Run-Rate Revenue</div>
+    <div class="rr-close">✕</div>
+    <div class="rr-canvas-wrap"><canvas id="chartRR"></canvas></div>
+  </div>
+  <div class="rr-footer">
+    <div class="redo-logo-badge">REDO</div>
+    <div class="rr-confidential">Private &amp; Confidential</div>
+  </div>
+</div>
+
+<!-- ═══════════════ SLIDE MIG — ReturnBear Migration Status ═══════════════ -->
+<div class="slide" id="slideMig">
+  <div class="header">
+    <div class="header-left">
+      <div class="eyebrow">ReturnBear Migration · April 2026</div>
+      <h1>The ReturnBear migration is nearly complete.</h1>
+    </div>
+    <div class="kpis">
+      <div class="kpi-pill accent"><span class="kpi-label">Fully Migrated</span><span class="kpi-value green">79%</span><span class="kpi-sub">of accounts</span></div>
+      <div class="kpi-pill accent"><span class="kpi-label">Revenue Migrated</span><span class="kpi-value green">$690k</span><span class="kpi-sub">incl. coverage upsell</span></div>
+      <div class="kpi-pill accent"><span class="kpi-label">Total Upsell</span><span class="kpi-value green">$425k</span><span class="kpi-sub">coverage + price increase</span></div>
+    </div>
+  </div>
+  <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:32px; padding:0 8px;">
+
+    <!-- Progress bar -->
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:baseline;">
+        <span style="font-family:'Inter',sans-serif; font-size:13px; color:rgba(255,255,255,0.5); letter-spacing:0.08em; text-transform:uppercase;">Migration Progress</span>
+        <span style="font-family:'Instrument Serif',serif; font-size:28px; color:#4CAF82;">79% complete</span>
+      </div>
+      <div style="height:12px; background:rgba(255,255,255,0.08); border-radius:6px; overflow:hidden;">
+        <div style="width:79%; height:100%; background:linear-gradient(90deg,#4CAF82,#5BD499); border-radius:6px;"></div>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-family:'Inter',sans-serif; font-size:12px; color:rgba(255,255,255,0.4);">
+        <span>Fully migrated</span>
+        <span style="color:rgba(255,255,255,0.25);">Remaining 21% — committed except Skims</span>
+      </div>
+    </div>
+
+    <!-- Status cards row -->
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+      <div style="background:rgba(76,175,130,0.08); border:1px solid rgba(76,175,130,0.25); border-radius:12px; padding:20px 24px;">
+        <div style="font-family:'Inter',sans-serif; font-size:11px; color:rgba(255,255,255,0.4); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:8px;">Status</div>
+        <div style="font-family:'Inter',sans-serif; font-size:15px; color:rgba(255,255,255,0.85); line-height:1.6;">All remaining accounts are <strong style="color:#fff;">committed to migrate</strong> — the only open item is finalizing pricing with <strong style="color:#fff;">Skims</strong>.</div>
+      </div>
+      <div style="background:rgba(232,96,44,0.08); border:1px solid rgba(232,96,44,0.25); border-radius:12px; padding:20px 24px;">
+        <div style="font-family:'Inter',sans-serif; font-size:11px; color:rgba(255,255,255,0.4); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:8px;">Skims — Open Item</div>
+        <div style="font-family:'Inter',sans-serif; font-size:15px; color:rgba(255,255,255,0.85); line-height:1.6;">Still working on pricing. Confidence level: <strong style="color:#E8602C;">7 / 10</strong> we get it across the line.</div>
+      </div>
+    </div>
+
+  </div>
+  <div class="footer"><span class="footer-brand">Redo</span><span class="footer-date">April 2026</span></div>
+</div>
+
+<!-- ═══════════════ SLIDE 2 (swapped) — Org Headline ═══════════════ -->
+<!-- ═══════════════ SLIDE 3 (swapped) — ReturnBear Closed Won ═══════════════ -->
+<div class="slide" id="slide2">
+  <div class="header">
+    <div class="header-left">
+      <div class="eyebrow">Deal Source · ReturnBear Acquisitions</div>
+      <h1>ReturnBear inbound has continued to pay dividends.</h1>
+    </div>
+    <div class="stat-callout">
+      <div>
+        <div class="stat-callout-label">Total New Biz from ReturnBear</div>
+        <div class="stat-callout-value">$926,514</div>
+        <div class="stat-callout-sub">February &amp; March 2026 combined</div>
+      </div>
+    </div>
+  </div>
+  <div class="chart-wrapper">
+    <div class="chart-title-row">
+      <span class="chart-title">Closed Won by Month</span>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-swatch" style="background:#4CAF82"></div>Closed Won (ReturnBear Source)</div>
+      </div>
+    </div>
+    <div class="chart-canvas-wrap"><canvas id="chart2"></canvas></div>
+  </div>
+  <div class="footer"><span class="footer-brand">Redo</span><span class="footer-date">April 2026</span></div>
+</div>
+
+<!-- ═══════════════ SLIDE 1 — Migration Pipeline ═══════════════ -->
+<div class="slide" id="slide1">
+  <div class="header">
+    <div class="header-left">
+      <div class="eyebrow">Pipeline Funnel</div>
+      <h1>ReturnLogic Migration kicked off, exceeding the $100k upsell target</h1>
+    </div>
+    <div class="kpis">
+      <div class="kpi-pill"><div class="kpi-dot" style="background:var(--blue)"></div><span class="kpi-label">Migration</span><span class="kpi-value">$1,345,956</span><span class="kpi-sub">128 deals</span></div>
+      <div class="kpi-pill"><div class="kpi-dot" style="background:var(--purple)"></div><span class="kpi-label">Xsell</span><span class="kpi-value">$438,268</span><span class="kpi-sub">12 deals</span></div>
+      <div class="kpi-pill"><div class="kpi-dot" style="background:var(--orange)"></div><span class="kpi-label">New Biz</span><span class="kpi-value">$261,359</span><span class="kpi-sub">5 deals</span></div>
+    </div>
+  </div>
+  <div class="chart-wrapper">
+    <div class="chart-title-row">
+      <span class="chart-title">Value by Pipeline Stage</span>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-swatch" style="background:#5B8CF5"></div>Migration</div>
+        <div class="legend-item"><div class="legend-swatch" style="background:#A87FD4"></div>Xsell + New Biz</div>
+      </div>
+    </div>
+    <div class="chart-canvas-wrap"><canvas id="chart1"></canvas></div>
+  </div>
+  <div class="footer"><span class="footer-brand">Redo</span><span class="footer-date">April 2026</span></div>
+</div>
+
+<!-- ═══════════════ SLIDE RL — ReturnLogic Inbound Pipeline ═══════════════ -->
+<div class="slide slide--light" id="slideRL">
+  <div class="rr-eyebrow">March 2026</div>
+  <h1 class="rr-headline">And we've seen some pipeline come from ReturnLogic inbound,<br>totalling <span style="color:#E8602C;">$140k in March</span></h1>
+  <div class="rr-card" style="flex:0 0 auto; max-width:680px;">
+    <table style="width:100%; border-collapse:collapse; font-family:'Inter',sans-serif;">
+      <thead>
+        <tr style="border-bottom:2px solid #E4E3DF;">
+          <th style="text-align:left; padding:12px 16px; font-size:13px; font-weight:600; color:#2A2A28;">Deal Name</th>
+          <th style="text-align:left; padding:12px 16px; font-size:13px; font-weight:600; color:#2A2A28;">Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="border-bottom:1px solid #E4E3DF;">
+          <td style="padding:14px 16px; font-size:14px; color:#2A2A28;">Sauna Space</td>
+          <td style="padding:14px 16px; font-size:14px; color:#2A2A28;">$12,000</td>
+        </tr>
+        <tr style="border-bottom:1px solid #E4E3DF;">
+          <td style="padding:14px 16px; font-size:14px; color:#2A2A28;">South Union Mills – Returns</td>
+          <td style="padding:14px 16px; font-size:14px; color:#2A2A28;">$8,410</td>
+        </tr>
+        <tr style="border-bottom:1px solid #E4E3DF;">
+          <td style="padding:14px 16px; font-size:14px; color:#2A2A28;">SUAVS</td>
+          <td style="padding:14px 16px; font-size:14px; color:#2A2A28;">$20,000</td>
+        </tr>
+        <tr style="border-bottom:1px solid #E4E3DF;">
+          <td style="padding:14px 16px; font-size:14px; color:#2A2A28;">Academy Sports + Outdoors</td>
+          <td style="padding:14px 16px; font-size:14px; color:#9B9A96;">—</td>
+        </tr>
+        <tr>
+          <td style="padding:14px 16px; font-size:14px; font-weight:600; color:#2A2A28;">Spinelli Kilcollin</td>
+          <td style="padding:14px 16px; font-size:14px; font-weight:600; color:#2A2A28;">$100,000</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="rr-footer">
+    <div class="redo-logo-badge">REDO</div>
+    <div class="rr-confidential">Private &amp; Confidential</div>
+  </div>
+</div>
+
+<!-- ═══════════════ SLIDE 3a — New Biz All-Time High ═══════════════ -->
+<div class="slide" id="slide3a">
+  <div class="header">
+    <div class="header-left">
+      <div class="eyebrow">March 2026</div>
+      <h1>New Biz had the highest performance of all time at $6.5M</h1>
+    </div>
+  </div>
+  <div class="chart-wrapper">
+    <div class="chart-title-row">
+      <span class="chart-title">Monthly Closed Won — New Business</span>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-swatch" style="background:rgba(255,255,255,0.18)"></div>Prior Months</div>
+        <div class="legend-item"><div class="legend-swatch" style="background:#E8602C"></div>March 2026</div>
+      </div>
+    </div>
+    <div class="chart-canvas-wrap"><canvas id="chart3a"></canvas></div>
+  </div>
+  <div class="footer"><span class="footer-brand">Redo</span><span class="footer-date">April 2026</span></div>
+</div>
+
+<!-- ═══════════════ SLIDE 3b — Back on Track ═══════════════ -->
+<div class="slide" id="slide3b">
+  <div class="header">
+    <div class="header-left">
+      <div class="eyebrow">March 2026</div>
+      <h1>It put us back on track for the year, now to get ahead of April</h1>
+    </div>
+    <div class="kpis">
+      <div class="kpi-pill"><div class="kpi-dot" style="background:rgba(90,90,88,0.8)"></div><span class="kpi-label">Actuals</span></div>
+      <div style="width:1px;height:28px;background:rgba(255,255,255,0.1);align-self:center;margin:0 2px"></div>
+      <span style="font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-tertiary);align-self:center;padding-right:4px">Stretch Targets</span>
+      <div class="kpi-pill"><div class="kpi-dot" style="background:#1A1A18; border:1px solid rgba(255,255,255,0.2)"></div><span class="kpi-label">SMB</span></div>
+      <div class="kpi-pill"><div class="kpi-dot" style="background:#8B3A3A"></div><span class="kpi-label">Growth</span></div>
+      <div class="kpi-pill"><div class="kpi-dot" style="background:#D4735A"></div><span class="kpi-label">MM</span></div>
+      <div class="kpi-pill"><div class="kpi-dot" style="background:#E8C94A"></div><span class="kpi-label">Inbound</span></div>
+      <div class="kpi-pill"><div class="kpi-dot" style="background:#4CAF82"></div><span class="kpi-label">XSell</span></div>
+    </div>
+  </div>
+  <div class="chart-wrapper">
+    <div class="chart-title-row">
+      <span class="chart-title">Monthly New Business — Actuals (grey) &amp; Stretch Targets by Segment (Apr '26–Dec '26)</span>
+    </div>
+    <div class="chart-canvas-wrap"><canvas id="chart3b"></canvas></div>
+  </div>
+  <div class="footer"><span class="footer-brand">Redo</span><span class="footer-date">April 2026</span></div>
+</div>
+
+<!-- ═══════════════ SLIDE 3 — All Teams Beat Quota ═══════════════ -->
+<div class="slide" id="slide3">
+  <div class="header">
+    <div class="header-left">
+      <div class="eyebrow">February → March · All Teams</div>
+      <h1>All three teams beat quota and saw significant MoM improvement.</h1>
+    </div>
+    <div class="kpis">
+      <div class="kpi-pill"><span class="kpi-label">Feb Closed Won</span><span class="kpi-value">$3.58M</span><span class="kpi-sub">93.7% quota</span></div>
+      <div class="kpi-pill accent"><span class="kpi-label">Mar Closed Won</span><span class="kpi-value green">$6.31M</span><span class="kpi-sub">131.7% quota</span></div>
+      <div class="kpi-pill accent"><span class="kpi-label">Improvement</span><span class="kpi-value green">+$2.73M</span><span class="kpi-sub">+76% MoM</span></div>
+    </div>
+  </div>
+  <div class="chart-wrapper">
+    <div class="chart-title-row">
+      <span class="chart-title">Closed Won by Team</span>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-swatch" style="background:rgba(90,90,88,0.65)"></div>February</div>
+        <div class="legend-item"><div class="legend-swatch" style="background:#5B8CF5"></div>March · Growth</div>
+        <div class="legend-item"><div class="legend-swatch" style="background:#E8602C"></div>March · Mid-Market</div>
+        <div class="legend-item"><div class="legend-swatch" style="background:#4CAF82"></div>March · SMB</div>
+      </div>
+    </div>
+    <div class="chart-canvas-wrap"><canvas id="chart3"></canvas></div>
+  </div>
+  <div class="footer"><span class="footer-brand">Redo</span><span class="footer-date">April 2026</span></div>
+</div>
+
+<!-- ═══════════════ SLIDE 4 — Mid-Market Turnaround ═══════════════ -->
+<div class="slide" id="slide4">
+  <div class="header">
+    <div class="header-left">
+      <div class="eyebrow">Mid-Market · February → March</div>
+      <h1>The Mid-Market team had a massive bounce back from Aaron's leadership.</h1>
+    </div>
+    <div class="kpis">
+      <div class="kpi-pill warn"><span class="kpi-label">Feb Attainment</span><span class="kpi-value orange">40.7%</span><span class="kpi-sub">$585K of $1.44M quota</span></div>
+      <div class="kpi-pill accent"><span class="kpi-label">Mar Attainment</span><span class="kpi-value green">128.4%</span><span class="kpi-sub">$2.06M of $1.6M quota</span></div>
+      <div class="kpi-pill accent"><span class="kpi-label">Team Swing</span><span class="kpi-value green">+87pp</span><span class="kpi-sub">largest team swing of the year</span></div>
+    </div>
+  </div>
+  <div class="chart-wrapper">
+    <div class="chart-title-row">
+      <span class="chart-title">Mid-Market Closed Won by Rep</span>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-swatch" style="background:rgba(90,90,88,0.65)"></div>February</div>
+        <div class="legend-item"><div class="legend-swatch" style="background:#E8602C"></div>March</div>
+      </div>
+    </div>
+    <div class="chart-canvas-wrap"><canvas id="chart4"></canvas></div>
+  </div>
+  <div class="footer"><span class="footer-brand">Redo</span><span class="footer-date">April 2026</span></div>
+</div>
+
+<!-- ═══════════════ SLIDE 5 — Rep Movers ═══════════════ -->
+<div class="slide" id="slide5">
+  <div class="header">
+    <div class="header-left">
+      <div class="eyebrow">Rep Performance · Feb → March Delta</div>
+      <h1>Everyone else also saw a large increase in CW MoM.</h1>
+    </div>
+    <div class="kpis">
+      <div class="kpi-pill accent"><span class="kpi-label">Reps Improving</span><span class="kpi-value green">13 of 15</span><span class="kpi-sub">reps with Feb &amp; Mar data</span></div>
+      <div class="kpi-pill accent"><span class="kpi-label">Biggest Gainer</span><span class="kpi-value green">+$823K</span><span class="kpi-sub">Brayden Murphy</span></div>
+    </div>
+  </div>
+  <div class="chart-wrapper">
+    <div class="chart-title-row">
+      <span class="chart-title">Month-over-Month Closed Won Change</span>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-swatch" style="background:#4CAF82"></div>Improved</div>
+        <div class="legend-item"><div class="legend-swatch" style="background:#E05252"></div>Declined</div>
+      </div>
+    </div>
+    <div class="chart-canvas-wrap"><canvas id="chart5"></canvas></div>
+  </div>
+  <div class="footer"><span class="footer-brand">Redo</span><span class="footer-date">April 2026</span></div>
+</div>
+
+<!-- ═══════════════ SLIDE 6 — Kill Loop ═══════════════ -->
+<div class="slide" id="slide6">
+  <div class="header">
+    <div class="header-left">
+      <div class="eyebrow">Competitive Intelligence · March 2026</div>
+      <h1>$1.98M displaced from Loop in a single month.</h1>
+    </div>
+    <div class="kpis">
+      <div class="kpi-pill accent"><span class="kpi-label">Loop ACV</span><span class="kpi-value green">$1.98M</span><span class="kpi-sub">26 deals</span></div>
+      <div class="kpi-pill accent"><span class="kpi-label">Avg Loop Deal</span><span class="kpi-value green">$76K</span><span class="kpi-sub">vs $32K overall avg</span></div>
+      <div class="kpi-pill"><span class="kpi-label">MM Share</span><span class="kpi-value">$1.12M</span><span class="kpi-sub">54% of MM closed won</span></div>
+    </div>
+  </div>
+  <div class="chart-wrapper">
+    <div class="chart-title-row">
+      <span class="chart-title">March Closed Won by Prior Platform</span>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-swatch" style="background:#5B8CF5"></div>Greenfield</div>
+        <div class="legend-item"><div class="legend-swatch" style="background:#E8602C"></div>Loop Displacement</div>
+        <div class="legend-item"><div class="legend-swatch" style="background:rgba(90,90,88,0.7)"></div>Other Competitors</div>
+      </div>
+    </div>
+    <div class="chart-canvas-wrap"><canvas id="chart6"></canvas></div>
+  </div>
+  <div class="footer"><span class="footer-brand">Redo</span><span class="footer-date">April 2026</span></div>
+</div>
+
+<!-- ═══════════════ SLIDE 7 — Source Mix Shift ═══════════════ -->
+<div class="slide" id="slide7">
+  <div class="header">
+    <div class="header-left">
+      <div class="eyebrow">Source Analysis · February → March</div>
+      <h1>Most lead sources saw significant improvement.</h1>
+    </div>
+    <div class="kpis">
+      <div class="kpi-pill accent"><span class="kpi-label">Drop-By Growth</span><span class="kpi-value green">+$1.26M</span><span class="kpi-sub">$909K → $2.16M</span></div>
+      <div class="kpi-pill accent"><span class="kpi-label">Email Growth</span><span class="kpi-value green">+$842K</span><span class="kpi-sub">4.5% → 15.9% of mix</span></div>
+      <div class="kpi-pill warn"><span class="kpi-label">ReturnBear</span><span class="kpi-value orange">−$225K</span><span class="kpi-sub">16.1% → 5.6% of mix</span></div>
+    </div>
+  </div>
+  <div class="chart-wrapper">
+    <div class="chart-title-row">
+      <span class="chart-title">Closed Won by Source — Top Channels</span>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-swatch" style="background:rgba(90,90,88,0.65)"></div>February</div>
+        <div class="legend-item"><div class="legend-swatch" style="background:#5B8CF5"></div>March</div>
+      </div>
+    </div>
+    <div class="chart-canvas-wrap"><canvas id="chart7"></canvas></div>
+  </div>
+  <div class="footer"><span class="footer-brand">Redo</span><span class="footer-date">April 2026</span></div>
+</div>
+
+<!-- ═══════════════ SLIDE 8 — Product Mix ═══════════════ -->
+<div class="slide" id="slide8">
+  <div class="header">
+    <div class="header-left">
+      <div class="eyebrow">Product Mix · February → March</div>
+      <h1>Package Protection Plus saw an increase in % of new biz.</h1>
+    </div>
+    <div class="kpis">
+      <div class="kpi-pill accent"><span class="kpi-label">PP+ Growth</span><span class="kpi-value green">+$650K</span><span class="kpi-sub">1.7% → 11.3% of mix</span></div>
+      <div class="kpi-pill warn"><span class="kpi-label">AI Exchange Agent</span><span class="kpi-value orange">−$142K</span><span class="kpi-sub">$168K → $26K · needs tracking</span></div>
+    </div>
+  </div>
+  <div class="chart-wrapper">
+    <div class="chart-title-row">
+      <span class="chart-title">Closed Won ACV by Product</span>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-swatch" style="background:rgba(90,90,88,0.65)"></div>February</div>
+        <div class="legend-item"><div class="legend-swatch" style="background:#5B8CF5"></div>March</div>
+      </div>
+    </div>
+    <div class="chart-canvas-wrap"><canvas id="chart8"></canvas></div>
+  </div>
+  <div class="footer"><span class="footer-brand">Redo</span><span class="footer-date">April 2026</span></div>
+</div>
+
+<!-- ── Navigation ── -->
+<div class="nav">
+  <button class="nav-btn" id="prevBtn" onclick="goToSlide(currentSlide-1)" disabled>← Prev</button>
+  <div class="dots" id="dotContainer"></div>
+  <button class="nav-btn" id="nextBtn" onclick="goToSlide(currentSlide+1)">Next →</button>
+</div>
+
+</div><!-- /deck -->
+
+<script>
+Chart.defaults.color = '#9B9A96';
+Chart.defaults.font.family = "'Inter', sans-serif";
+
+// ── Colours ─────────────────────────────────────────────────────────
+const C = {
+  feb:    'rgba(90,90,88,0.65)',
+  febH:   'rgba(120,120,118,0.85)',
+  blue:   'rgba(91,140,245,0.85)',
+  blueH:  'rgba(91,140,245,1)',
+  orange: 'rgba(232,96,44,0.85)',
+  orangeH:'rgba(232,96,44,1)',
+  green:  'rgba(76,175,130,0.85)',
+  greenH: 'rgba(76,175,130,1)',
+  purple: 'rgba(168,127,212,0.85)',
+  red:    'rgba(224,82,82,0.85)',
+  redH:   'rgba(224,82,82,1)',
+  grey2:  'rgba(90,90,88,0.7)',
+};
+
+// ── Tooltip defaults ─────────────────────────────────────────────────
+const TT = {
+  backgroundColor: '#232321',
+  borderColor: 'rgba(255,255,255,0.10)',
+  borderWidth: 1, padding: 12,
+  titleColor: '#FFFFFF', titleFont: { size: 12, weight: '600' },
+  bodyColor: '#9B9A96', bodyFont: { size: 11 }, cornerRadius: 6,
+};
+
+// ── Dollar formatter ─────────────────────────────────────────────────
+function fmt(v, decimals) {
+  if (v === 0) return '$0';
+  if (Math.abs(v) >= 1000000) return '$' + (v/1000000).toFixed(decimals??2) + 'M';
+  if (Math.abs(v) >= 1000)    return '$' + Math.round(v/1000) + 'K';
+  return '$' + v;
+}
+
+// ── Bar-label plugin (single dataset) ───────────────────────────────
+function makeBarLabelPlugin(id, opts) {
+  opts = opts || {};
+  return {
+    id,
+    afterDatasetsDraw(chart) {
+      const { ctx } = chart;
+      const dsIdx = opts.dsIdx ?? 0;
+      const meta  = chart.getDatasetMeta(dsIdx);
+      const data  = chart.data.datasets[dsIdx].data;
+      ctx.save();
+      meta.data.forEach((bar, i) => {
+        const v = data[i];
+        if (v === 0 || v == null) return;
+        const isHoriz = chart.config.options.indexAxis === 'y';
+        const label = opts.formatter ? opts.formatter(v, i) : fmt(v);
+        ctx.fillStyle = opts.color || '#FFFFFF';
+        ctx.font = `600 ${opts.size || 10.5}px Inter, sans-serif`;
+        ctx.textAlign = isHoriz ? 'left' : 'center';
+        ctx.textBaseline = isHoriz ? 'middle' : 'bottom';
+        if (isHoriz) {
+          ctx.fillText(label, bar.x + 6, bar.y);
+        } else {
+          ctx.fillText(label, bar.x, bar.y - 8);
+        }
+      });
+      ctx.restore();
+    }
+  };
+}
+
+// ── Grouped bar-label plugin (two datasets) ──────────────────────────
+const groupedLabelPlugin = {
+  id: 'groupedLabels',
+  afterDatasetsDraw(chart) {
+    const { ctx } = chart;
+    chart.data.datasets.forEach((ds, dsIdx) => {
+      const meta = chart.getDatasetMeta(dsIdx);
+      if (meta.hidden) return;
+      meta.data.forEach((bar, i) => {
+        const v = ds.data[i];
+        if (!v) return;
+        ctx.save();
+        ctx.fillStyle = dsIdx === 0 ? 'rgba(255,255,255,0.5)' : '#FFFFFF';
+        ctx.font = `${dsIdx === 0 ? '400' : '600'} 10px Inter, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(fmt(v, 1), bar.x, bar.y - 5);
+        ctx.restore();
+      });
+    });
+  }
+};
+
+const attnPlugin = {
+  id: 'attnLabels',
+  afterDatasetsDraw(chart) {
+    // Show attainment % only on the March (ds 1) bars for slide 3
+    const { ctx } = chart;
+    const ds1 = chart.getDatasetMeta(1);
+    if (!ds1 || ds1.hidden) return;
+    const attn = ['109.8%', '128.4%', '128.4%'];
+    ds1.data.forEach((bar, i) => {
+      const v = chart.data.datasets[1].data[i];
+      if (!v) return;
+      ctx.save();
+      ctx.fillStyle = '#9B9A96';
+      ctx.font = '400 9.5px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(attn[i], bar.x, bar.y - 17);
+      ctx.restore();
+    });
+  }
+};
+
+// ══════════════════════════════════════════════════════════════
+// CHART DEFINITIONS
+// ══════════════════════════════════════════════════════════════
+const charts = {};
+
+function initAllCharts() {
+
+  // ── CHART RR — Run-Rate Revenue (light slide) ─────────────────
+  const rrDays = Array.from({length: 31}, (_, i) => i);
+  const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const rrLabels = rrDays.map(i => {
+    const dow = new Date(2026, 2, i + 1).getDay();
+    return [String(i + 1), dayNames[dow]];
+  });
+
+  function rrLine(endM, exp) {
+    return rrDays.map(i => {
+      const t = (i + 1) / 31;
+      return Math.round(endM * 1e6 * Math.pow(t, exp));
+    });
+  }
+
+  const rrQuota    = rrLine(88,  1.0);
+  const rrStretch  = rrLine(95,  1.0);
+  const rrActual   = rrLine(103, 0.92); // slight front-loading
+  const rrProj     = rrLine(100, 1.0);
+
+  const todayLinePlugin = {
+    id: 'todayLine',
+    afterDraw(chart) {
+      const { ctx, chartArea, scales } = chart;
+      const x = scales.x.getPixelForValue(30);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(x, chartArea.top);
+      ctx.lineTo(x, chartArea.bottom);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.font = '500 10px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('Today', x, chartArea.top - 2);
+      ctx.restore();
+    }
+  };
+
+  charts.cRR = new Chart(document.getElementById('chartRR'), {
+    type: 'line',
+    data: {
+      labels: rrLabels,
+      datasets: [
+        {
+          label: 'Quota',
+          data: rrQuota,
+          borderColor: '#D4A843',
+          borderWidth: 1.5,
+          borderDash: [6, 4],
+          pointRadius: 0, tension: 0.3,
+          fill: false,
+        },
+        {
+          label: 'Stretch',
+          data: rrStretch,
+          borderColor: '#5AAF7A',
+          borderWidth: 1.5,
+          borderDash: [6, 4],
+          pointRadius: 0, tension: 0.3,
+          fill: false,
+        },
+        {
+          label: 'Actual Run-Rate',
+          data: rrActual,
+          borderColor: '#0D0D0D',
+          borderWidth: 2.5,
+          pointRadius: 0, tension: 0.3,
+          fill: {
+            target: 'origin',
+            above: 'rgba(13,13,13,0.04)',
+          },
+        },
+        {
+          label: 'Projected Run-Rate',
+          data: rrProj,
+          borderColor: '#444',
+          borderWidth: 1.5,
+          borderDash: [3, 3],
+          pointRadius: 0, tension: 0.3,
+          fill: false,
+        },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      animation: { duration: 900, easing: 'easeOutQuart' },
+      plugins: {
+        legend: {
+          display: true,
+          position: 'bottom',
+          labels: {
+            color: '#6B6B68',
+            font: { size: 11 },
+            usePointStyle: true,
+            pointStyle: 'circle',
+            padding: 20,
+            boxWidth: 8,
+          }
+        },
+        tooltip: {
+          backgroundColor: '#fff',
+          borderColor: 'rgba(0,0,0,0.1)',
+          borderWidth: 1,
+          titleColor: '#0D0D0D',
+          bodyColor: '#6B6B68',
+          cornerRadius: 6,
+          padding: 10,
+          callbacks: {
+            title: items => 'March ' + (items[0].dataIndex + 1) + ', 2026',
+            label: item => '  ' + item.dataset.label + ': $' + (item.raw / 1e6).toFixed(1) + 'M',
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          border: { color: 'rgba(0,0,0,0.1)' },
+          ticks: {
+            color: '#9B9A96',
+            font: { size: 9 },
+            maxRotation: 0,
+            autoSkip: true,
+            maxTicksLimit: 16,
+          }
+        },
+        y: {
+          min: 0,
+          max: 120000000,
+          grid: { color: 'rgba(0,0,0,0.05)' },
+          border: { display: false },
+          ticks: {
+            color: '#9B9A96',
+            font: { size: 10 },
+            padding: 8,
+            callback: v => '$' + (v / 1e6).toFixed(0) + '.0M',
+          }
+        }
+      }
+    },
+    plugins: [todayLinePlugin]
+  });
+
+  // ── CHART 1 — Migration Pipeline ─────────────────────────────
+  const c1v = [759134, 494316, 263460, 158817, 104387, 0, 338082, 0, 134186, 0];
+  const mig = C.blue, ups = C.purple;
+  charts.c1 = new Chart(document.getElementById('chart1'), {
+    type: 'bar',
+    data: {
+      labels: [['Migration','Not Started'],['Redo','Installed'],['Appt','Scheduled'],'Committed','Migrated','Churned','Demo Set',['Committed','(Xsell)'],'Closed Won','Closed Lost'],
+      datasets: [{ data: c1v, backgroundColor: [mig,mig,mig,mig,mig,mig,ups,ups,ups,ups], hoverBackgroundColor: [C.blueH,C.blueH,C.blueH,C.blueH,C.blueH,C.blueH,C.purple,C.purple,C.purple,C.purple], borderRadius: 4, borderSkipped: false, barPercentage: .62, categoryPercentage: .78 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      animation: { duration: 800, easing: 'easeOutQuart' },
+      plugins: {
+        legend: { display: false },
+        tooltip: { ...TT, callbacks: {
+          title: items => ['Migration Not Started','Redo Installed','Appt Scheduled','Committed','Migrated','Churned','Demo Set','Committed (Xsell)','Closed Won','Closed Lost'][items[0].dataIndex],
+          label: item => '  Value: ' + (item.raw ? '$'+item.raw.toLocaleString('en-US') : '$0'),
+        }}
+      },
+      scales: {
+        x: { grid: { display: false }, border: { color: 'rgba(255,255,255,0.08)' }, ticks: { color: '#9B9A96', font: { size: 10 }, maxRotation: 0, padding: 8 }},
+        y: { grid: { color: 'rgba(255,255,255,0.05)' }, border: { display: false }, ticks: { color: '#9B9A96', font: { size: 10 }, padding: 10, maxTicksLimit: 6, callback: v => fmt(v, 1) }}
+      }
+    },
+    plugins: [makeBarLabelPlugin('p1')]
+  });
+
+  // ── CHART 2 — ReturnBear ─────────────────────────────────────
+  const rbV = [575756, 350758], rbD = [9, 10];
+  charts.c2 = new Chart(document.getElementById('chart2'), {
+    type: 'bar',
+    data: {
+      labels: ['February 2026', 'March 2026'],
+      datasets: [{ data: rbV, backgroundColor: [C.green, C.green], hoverBackgroundColor: [C.greenH, C.greenH], borderRadius: 6, borderSkipped: false, barPercentage: .38, categoryPercentage: .7 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      animation: { duration: 800, easing: 'easeOutQuart' },
+      plugins: {
+        legend: { display: false },
+        tooltip: { ...TT, callbacks: {
+          title: items => ['February 2026','March 2026'][items[0].dataIndex],
+          label: item => '  Closed Won: $'+item.raw.toLocaleString('en-US'),
+          afterLabel: item => '  Deals: ' + rbD[item.dataIndex],
+        }}
+      },
+      scales: {
+        x: { grid: { display: false }, border: { color: 'rgba(255,255,255,0.08)' }, ticks: { color: '#9B9A96', font: { size: 13, weight: '500' }, padding: 10 }},
+        y: { grid: { color: 'rgba(255,255,255,0.05)' }, border: { display: false }, min: 0, max: 700000, ticks: { color: '#9B9A96', font: { size: 10 }, padding: 10, maxTicksLimit: 6, callback: v => fmt(v,1) }}
+      }
+    },
+    plugins: [{
+      id: 'rb2Labels',
+      afterDatasetsDraw(chart) {
+        const { ctx } = chart;
+        const meta = chart.getDatasetMeta(0);
+        ctx.save();
+        meta.data.forEach((bar, i) => {
+          const v = rbV[i], x = bar.x, y = bar.y - 12;
+          ctx.fillStyle = '#FFFFFF'; ctx.font = '600 14px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+          ctx.fillText('$'+v.toLocaleString('en-US'), x, y);
+          ctx.fillStyle = '#9B9A96'; ctx.font = '400 11px Inter';
+          ctx.fillText(rbD[i]+' deals', x, y + 14);
+          if (i === 1) {
+            const d = ((rbV[1]-rbV[0])/rbV[0]*100).toFixed(1);
+            ctx.fillStyle = '#E05252'; ctx.font = '500 11px Inter';
+            ctx.fillText(d+'% MoM', x, y - 20);
+          }
+        });
+        ctx.restore();
+      }
+    }]
+  });
+
+  // ── CHART 3 — Org Feb vs Mar ─────────────────────────────────
+  const c3feb = [1995546, 585675, 775535];
+  const c3mar = [2964644, 2055000, 994822];
+  const c3marColors = [C.blue, C.orange, C.green];
+  const c3marHover  = [C.blueH, C.orangeH, C.greenH];
+  charts.c3 = new Chart(document.getElementById('chart3'), {
+    type: 'bar',
+    data: {
+      labels: ['Growth', 'Mid-Market', 'SMB'],
+      datasets: [
+        { label: 'February', data: c3feb, backgroundColor: C.feb, hoverBackgroundColor: C.febH, borderRadius: 4, borderSkipped: false, barPercentage: .4, categoryPercentage: .75 },
+        { label: 'March',    data: c3mar, backgroundColor: c3marColors, hoverBackgroundColor: c3marHover, borderRadius: 4, borderSkipped: false, barPercentage: .4, categoryPercentage: .75 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      animation: { duration: 800, easing: 'easeOutQuart' },
+      plugins: {
+        legend: { display: false },
+        tooltip: { ...TT, callbacks: {
+          title: items => ['Growth','Mid-Market','SMB'][items[0].dataIndex] + (items[0].datasetIndex === 0 ? ' — February' : ' — March'),
+          label: item => '  Closed Won: $'+item.raw.toLocaleString('en-US'),
+          afterLabel: item => {
+            const attn = item.datasetIndex === 0 ? ['108.2%','40.7%','143.6%'] : ['109.8%','128.4%','128.4%'];
+            return '  Attainment: ' + attn[item.dataIndex];
+          }
+        }}
+      },
+      scales: {
+        x: { grid: { display: false }, border: { color: 'rgba(255,255,255,0.08)' }, ticks: { color: '#9B9A96', font: { size: 12, weight:'500' }, padding: 10 }},
+        y: { grid: { color: 'rgba(255,255,255,0.05)' }, border: { display: false }, ticks: { color: '#9B9A96', font: { size: 10 }, padding: 10, maxTicksLimit: 6, callback: v => fmt(v,1) }}
+      }
+    },
+    plugins: [groupedLabelPlugin, attnPlugin]
+  });
+
+  // ── CHART 3a — New Biz All-Time High ────────────────────────
+  const c3aLabels = ["Jan'25","Feb'25","Mar'25","Apr'25","May'25","Jun'25","Jul'25","Aug'25","Sep'25","Oct'25","Nov'25","Dec'25","Jan'26","Feb'26","Mar'26"];
+  const c3aData   = [3.6,3.8,4.7,4.4,4.3,4.0,3.1,3.5,4.8,3.4,3.0,4.6,4.5,3.7,6.5].map(v => v * 1e6);
+  const c3aColors = c3aData.map((_, i) => i === 14 ? C.orange : 'rgba(255,255,255,0.18)');
+  const c3aHover  = c3aData.map((_, i) => i === 14 ? C.orangeH : 'rgba(255,255,255,0.30)');
+  charts.c3a = new Chart(document.getElementById('chart3a'), {
+    type: 'bar',
+    data: {
+      labels: c3aLabels,
+      datasets: [{ data: c3aData, backgroundColor: c3aColors, hoverBackgroundColor: c3aHover, borderRadius: 3, borderSkipped: false, barPercentage: .72, categoryPercentage: .85 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      animation: { duration: 800, easing: 'easeOutQuart' },
+      plugins: {
+        legend: { display: false },
+        tooltip: { ...TT, callbacks: {
+          title: items => c3aLabels[items[0].dataIndex],
+          label: item => '  Closed Won: $' + (item.raw/1e6).toFixed(1) + 'M',
+        }}
+      },
+      scales: {
+        x: { grid: { display: false }, border: { color: 'rgba(255,255,255,0.08)' }, ticks: { color: '#9B9A96', font: { size: 10 }, maxRotation: 0, padding: 8 }},
+        y: { grid: { color: 'rgba(255,255,255,0.05)' }, border: { display: false }, min: 0, ticks: { color: '#9B9A96', font: { size: 10 }, padding: 10, maxTicksLimit: 6, callback: v => '$'+(v/1e6).toFixed(0)+'M' }}
+      }
+    },
+    plugins: [{
+      id: 'c3aLabels',
+      afterDatasetsDraw(chart) {
+        const { ctx } = chart;
+        const meta = chart.getDatasetMeta(0);
+        ctx.save();
+        meta.data.forEach((bar, i) => {
+          const v = c3aData[i];
+          const isHighlight = i === 14;
+          // Position label inside bar, near bottom
+          const labelY = Math.min(bar.y + 22, bar.base - 8);
+          ctx.fillStyle = isHighlight ? '#FFFFFF' : 'rgba(255,255,255,0.6)';
+          ctx.font = isHighlight ? '600 11px Inter' : '500 10px Inter';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText('$'+(v/1e6).toFixed(1)+'M', bar.x, labelY);
+        });
+        ctx.restore();
+      }
+    }]
+  });
+
+  // ── CHART 3b — Back on Track (stacked) ──────────────────────
+  const allMonths = ["Jan'25","Feb'25","Mar'25","Apr'25","May'25","Jun'25","Jul'25","Aug'25","Sep'25","Oct'25","Nov'25","Dec'25","Jan'26","Feb'26","Mar'26","Apr'26","May'26","Jun'26","Jul'26","Aug'26","Sep'26","Oct'26","Nov'26","Dec'26"];
+  const histCount = 15; // Jan'25 – Mar'26
+  const futCount  = 9;  // Apr'26 – Dec'26
+
+  function histArr(vals) { return [...vals, ...Array(futCount).fill(null)]; }
+  function futArr(vals)  { return [...Array(histCount).fill(null), ...vals]; }
+
+  // Historical actuals (grey)
+  const histVals = [3.6,3.8,4.7,4.4,4.3,4.0,3.1,3.5,4.8,3.4,3.0,4.6,4.5,3.7,6.5].map(v=>v*1e6);
+
+  // Future segment projections (Apr'26 – Dec'26)
+  // Apr totals: 5600K (665+2600+1350+380+605), then May–Dec as before
+  const futSMB     = [665,665,665,665,665,665,696,532,396].map(v=>v*1e3);
+  const futGrowth  = [2600,2900,3500,3800,4100,4300,4600,3500,2500].map(v=>v*1e3);
+  const futMM      = [1350,1550,1800,2000,2100,2200,2300,1500,1200].map(v=>v*1e3);
+  const futInbound = [380,380,380,380,380,380,380,380,340].map(v=>v*1e3);
+  const futXSell   = [605,705,655,655,755,755,824,488,364].map(v=>v*1e3);
+
+  charts.c3b = new Chart(document.getElementById('chart3b'), {
+    type: 'bar',
+    data: {
+      labels: allMonths,
+      datasets: [
+        { label: 'Actuals',  data: histArr(histVals), backgroundColor: 'rgba(110,110,108,0.55)', hoverBackgroundColor: 'rgba(140,140,138,0.7)', stack: 's1', borderRadius: 2, borderSkipped: false },
+        { label: 'SMB',      data: futArr(futSMB),    backgroundColor: 'rgba(255,255,255,0.12)',  stack: 's1', borderSkipped: false },
+        { label: 'Growth',   data: futArr(futGrowth), backgroundColor: '#7B2A2A',                 stack: 's1', borderSkipped: false },
+        { label: 'MM',       data: futArr(futMM),     backgroundColor: '#C4624A',                 stack: 's1', borderSkipped: false },
+        { label: 'Inbound',  data: futArr(futInbound),backgroundColor: '#C9A832',                 stack: 's1', borderSkipped: false },
+        { label: 'XSell',    data: futArr(futXSell),  backgroundColor: '#3D9E6E',                 stack: 's1', borderRadius: 2, borderSkipped: false },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      animation: { duration: 800, easing: 'easeOutQuart' },
+      plugins: {
+        legend: { display: false },
+        tooltip: { ...TT, mode: 'index', callbacks: {
+          title: items => allMonths[items[0].dataIndex],
+          label: item => item.raw ? '  ' + item.dataset.label + ': $'+(item.raw/1e6).toFixed(2)+'M' : null,
+          filter: item => !!item.raw,
+        }}
+      },
+      scales: {
+        x: { stacked: true, grid: { display: false }, border: { color: 'rgba(255,255,255,0.08)' }, ticks: { color: '#9B9A96', font: { size: 9.5 }, maxRotation: 45, padding: 4 }},
+        y: { stacked: true, grid: { color: 'rgba(255,255,255,0.05)' }, border: { display: false }, ticks: { color: '#9B9A96', font: { size: 10 }, padding: 10, maxTicksLimit: 6, callback: v => '$'+(v/1e6).toFixed(0)+'M' }}
+      }
+    },
+    plugins: [{
+      id: 'c3bTotals',
+      afterDatasetsDraw(chart) {
+        const { ctx, data } = chart;
+        const n = allMonths.length;
+        ctx.save();
+        for (let i = 0; i < n; i++) {
+          // Sum all datasets for this index
+          let total = 0;
+          let topBar = null;
+          data.datasets.forEach((ds, di) => {
+            if (ds.data[i]) {
+              total += ds.data[i];
+              topBar = chart.getDatasetMeta(di).data[i];
+            }
+          });
+          if (!topBar || total === 0) continue;
+          ctx.fillStyle = 'rgba(255,255,255,0.7)';
+          ctx.font = '500 9px Inter';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText('$'+(total/1e6).toFixed(1)+'M', topBar.x, topBar.y - 3);
+        }
+        ctx.restore();
+      }
+    }]
+  });
+
+  // ── CHART 4 — Mid-Market Reps ────────────────────────────────
+  const c4feb = [197000, 74675, 0];
+  const c4mar = [1020000, 494000, 541000];
+  charts.c4 = new Chart(document.getElementById('chart4'), {
+    type: 'bar',
+    data: {
+      labels: ['Brayden Murphy', 'Alex Humble', 'Ty Robins'],
+      datasets: [
+        { label: 'February', data: c4feb, backgroundColor: C.feb, hoverBackgroundColor: C.febH, borderRadius: 4, borderSkipped: false, barPercentage: .4, categoryPercentage: .75 },
+        { label: 'March',    data: c4mar, backgroundColor: C.orange, hoverBackgroundColor: C.orangeH, borderRadius: 4, borderSkipped: false, barPercentage: .4, categoryPercentage: .75 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      animation: { duration: 800, easing: 'easeOutQuart' },
+      plugins: {
+        legend: { display: false },
+        tooltip: { ...TT, callbacks: {
+          title: items => ['Brayden Murphy','Alex Humble','Ty Robins'][items[0].dataIndex] + (items[0].datasetIndex === 0 ? ' — February' : ' — March'),
+          label: item => '  Closed Won: $'+item.raw.toLocaleString('en-US'),
+        }}
+      },
+      scales: {
+        x: { grid: { display: false }, border: { color: 'rgba(255,255,255,0.08)' }, ticks: { color: '#9B9A96', font: { size: 12, weight:'500' }, padding: 10 }},
+        y: { grid: { color: 'rgba(255,255,255,0.05)' }, border: { display: false }, ticks: { color: '#9B9A96', font: { size: 10 }, padding: 10, maxTicksLimit: 6, callback: v => fmt(v,1) }}
+      }
+    },
+    plugins: [groupedLabelPlugin, {
+      id: 'mmDelta',
+      afterDatasetsDraw(chart) {
+        const { ctx } = chart;
+        const meta = chart.getDatasetMeta(1);
+        const deltas = ['+$823K', '+$419K', '+$541K'];
+        const notes  = ['', '', '(incl. legacy TA3 Swim deal)'];
+        ctx.save();
+        meta.data.forEach((bar, i) => {
+          ctx.fillStyle = '#4CAF82'; ctx.font = '600 11px Inter';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+          ctx.fillText(deltas[i], bar.x, bar.y - 19);
+          if (notes[i]) {
+            ctx.fillStyle = '#5A5955'; ctx.font = '400 9px Inter';
+            ctx.fillText(notes[i], bar.x, bar.y - 7);
+          }
+        });
+        ctx.restore();
+      }
+    }]
+  });
+
+  // ── CHART 5 — Rep Deltas (horizontal) ───────────────────────
+  const c5labels = [
+    'Brayden Murphy', 'Alex Humble', 'Nathaniel Lampros', 'Johny Fredrick',
+    'Spencer Gore', 'Sam Greer', 'Mitch Payne', 'Kaden Tollestrup',
+    'Ethan Poulter', 'Bridger Barton', 'Jake Oldroyd', 'Mark Mckellar',
+    'Sadie Greer', 'Asa McCord', 'Brandon Walker'
+  ];
+  const c5data = [823000, 419325, 311877, 260400, 227300, 170956, 105999, 60888, 49754, 33162, 14940, 9560, 7000, -15299, -244152];
+  const c5teams = ['MM','MM','Growth','Growth','Growth','Growth','SMB','SMB','Growth','SMB','Growth','SMB','Growth','Growth','Growth'];
+  const c5colors = c5data.map(v => v >= 0 ? C.green : C.red);
+  const c5hcolors = c5data.map(v => v >= 0 ? C.greenH : C.redH);
+  charts.c5 = new Chart(document.getElementById('chart5'), {
+    type: 'bar',
+    data: {
+      labels: c5labels,
+      datasets: [{ data: c5data, backgroundColor: c5colors, hoverBackgroundColor: c5hcolors, borderRadius: 3, borderSkipped: false, barPercentage: .65, categoryPercentage: .85 }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: false,
+      animation: { duration: 800, easing: 'easeOutQuart' },
+      plugins: {
+        legend: { display: false },
+        tooltip: { ...TT, callbacks: {
+          title: items => c5labels[items[0].dataIndex] + ' · ' + c5teams[items[0].dataIndex],
+          label: item => {
+            const v = item.raw;
+            const s = v >= 0 ? '+$' : '-$';
+            return '  MoM Change: ' + s + Math.abs(v).toLocaleString('en-US');
+          }
+        }}
+      },
+      scales: {
+        y: { grid: { display: false }, border: { display: false }, ticks: { color: '#9B9A96', font: { size: 10.5 }, padding: 8 }},
+        x: { grid: { color: 'rgba(255,255,255,0.05)' }, border: { display: false }, ticks: { color: '#9B9A96', font: { size: 10 }, padding: 8, callback: v => fmt(v, 0) }}
+      }
+    },
+    plugins: [makeBarLabelPlugin('p5', {
+      dsIdx: 0,
+      formatter: (v) => (v >= 0 ? '+' : '') + fmt(v, 0),
+      color: 'rgba(255,255,255,0.7)',
+      size: 9.5
+    })]
+  });
+
+  // ── CHART 6 — Kill Loop / Competitors ───────────────────────
+  const c6labels = ['Greenfield', 'Loop', 'Happy Returns', 'Other', 'ReturnGo', 'Aftership', 'Narvar'];
+  const c6data   = [2776193, 1977223, 522000, 328490, 307700, 265000, 87916];
+  const c6colors = [C.blue, C.orange, C.grey2, C.grey2, C.grey2, C.grey2, C.grey2];
+  const c6hover  = [C.blueH, C.orangeH, 'rgba(120,120,118,0.85)', 'rgba(120,120,118,0.85)', 'rgba(120,120,118,0.85)', 'rgba(120,120,118,0.85)', 'rgba(120,120,118,0.85)'];
+  charts.c6 = new Chart(document.getElementById('chart6'), {
+    type: 'bar',
+    data: {
+      labels: c6labels,
+      datasets: [{ data: c6data, backgroundColor: c6colors, hoverBackgroundColor: c6hover, borderRadius: 4, borderSkipped: false, barPercentage: .6, categoryPercentage: .8 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      animation: { duration: 800, easing: 'easeOutQuart' },
+      plugins: {
+        legend: { display: false },
+        tooltip: { ...TT, callbacks: {
+          title: items => c6labels[items[0].dataIndex],
+          label: item => '  Closed Won: $'+item.raw.toLocaleString('en-US'),
+          afterLabel: item => {
+            const pct = (item.raw / c6data.reduce((a,b)=>a+b,0)*100).toFixed(1);
+            return '  Share: ' + pct + '%';
+          }
+        }}
+      },
+      scales: {
+        x: { grid: { display: false }, border: { color: 'rgba(255,255,255,0.08)' }, ticks: { color: '#9B9A96', font: { size: 11 }, maxRotation: 0, padding: 8 }},
+        y: { grid: { color: 'rgba(255,255,255,0.05)' }, border: { display: false }, ticks: { color: '#9B9A96', font: { size: 10 }, padding: 10, maxTicksLimit: 6, callback: v => fmt(v,1) }}
+      }
+    },
+    plugins: [makeBarLabelPlugin('p6')]
+  });
+
+  // ── CHART 7 — Source Mix Shift ───────────────────────────────
+  const c7labels = ['Drop-By', 'Email', 'Malomo', 'Cold Call', 'Trade Show', 'ReturnBear', 'Organic'];
+  const c7feb = [908537, 161747, 115771, 154799, 155992, 575756, 291873];
+  const c7mar = [2163920, 1003769, 503500, 493553, 477208, 350758, 87035];
+  const c7marColors = c7labels.map((_, i) => (i === 5 || i === 6) ? C.orange : C.blue);
+  const c7marHover  = c7labels.map((_, i) => (i === 5 || i === 6) ? C.orangeH : C.blueH);
+  charts.c7 = new Chart(document.getElementById('chart7'), {
+    type: 'bar',
+    data: {
+      labels: c7labels,
+      datasets: [
+        { label: 'February', data: c7feb, backgroundColor: C.feb, hoverBackgroundColor: C.febH, borderRadius: 4, borderSkipped: false, barPercentage: .42, categoryPercentage: .78 },
+        { label: 'March',    data: c7mar, backgroundColor: c7marColors, hoverBackgroundColor: c7marHover, borderRadius: 4, borderSkipped: false, barPercentage: .42, categoryPercentage: .78 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      animation: { duration: 800, easing: 'easeOutQuart' },
+      plugins: {
+        legend: { display: false },
+        tooltip: { ...TT, callbacks: {
+          title: items => c7labels[items[0].dataIndex] + (items[0].datasetIndex === 0 ? ' — February' : ' — March'),
+          label: item => '  Closed Won: $'+item.raw.toLocaleString('en-US'),
+        }}
+      },
+      scales: {
+        x: { grid: { display: false }, border: { color: 'rgba(255,255,255,0.08)' }, ticks: { color: '#9B9A96', font: { size: 11 }, maxRotation: 0, padding: 8 }},
+        y: { grid: { color: 'rgba(255,255,255,0.05)' }, border: { display: false }, ticks: { color: '#9B9A96', font: { size: 10 }, padding: 10, maxTicksLimit: 6, callback: v => fmt(v,1) }}
+      }
+    },
+    plugins: [groupedLabelPlugin]
+  });
+
+  // ── CHART 8 — Product Mix ────────────────────────────────────
+  const c8labels = ['Returns', 'Package Protection+', 'Final Sale Returns', 'AI Exchange Agent'];
+  const c8feb = [2677993, 62651, 584200, 167500];
+  const c8mar = [5013487, 712896, 552000, 26000];
+  const c8marColors = [C.blue, C.green, C.blue, C.orange];
+  const c8marHover  = [C.blueH, C.greenH, C.blueH, C.orangeH];
+  charts.c8 = new Chart(document.getElementById('chart8'), {
+    type: 'bar',
+    data: {
+      labels: c8labels,
+      datasets: [
+        { label: 'February', data: c8feb, backgroundColor: C.feb, hoverBackgroundColor: C.febH, borderRadius: 4, borderSkipped: false, barPercentage: .42, categoryPercentage: .78 },
+        { label: 'March',    data: c8mar, backgroundColor: c8marColors, hoverBackgroundColor: c8marHover, borderRadius: 4, borderSkipped: false, barPercentage: .42, categoryPercentage: .78 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      animation: { duration: 800, easing: 'easeOutQuart' },
+      plugins: {
+        legend: { display: false },
+        tooltip: { ...TT, callbacks: {
+          title: items => c8labels[items[0].dataIndex] + (items[0].datasetIndex === 0 ? ' — February' : ' — March'),
+          label: item => '  ACV: $'+item.raw.toLocaleString('en-US'),
+        }}
+      },
+      scales: {
+        x: { grid: { display: false }, border: { color: 'rgba(255,255,255,0.08)' }, ticks: { color: '#9B9A96', font: { size: 11 }, maxRotation: 0, padding: 8 }},
+        y: { grid: { color: 'rgba(255,255,255,0.05)' }, border: { display: false }, ticks: { color: '#9B9A96', font: { size: 10 }, padding: 10, maxTicksLimit: 6, callback: v => fmt(v,1) }}
+      }
+    },
+    plugins: [groupedLabelPlugin]
+  });
+
+} // end initAllCharts
+
+// ── Navigation ───────────────────────────────────────────────────────
+const slides = document.querySelectorAll('.slide');
+const TOTAL  = slides.length;
+let currentSlide = 0;
+
+// Build dots
+const dotContainer = document.getElementById('dotContainer');
+for (let i = 0; i < TOTAL; i++) {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goToSlide(i);
+  dotContainer.appendChild(d);
+}
+
+function goToSlide(n) {
+  if (n < 0 || n >= TOTAL) return;
+  slides[currentSlide].classList.remove('active');
+  dotContainer.children[currentSlide].classList.remove('active');
+  currentSlide = n;
+  slides[currentSlide].classList.add('active');
+  dotContainer.children[currentSlide].classList.add('active');
+  document.getElementById('prevBtn').disabled = currentSlide === 0;
+  document.getElementById('nextBtn').disabled = currentSlide === TOTAL - 1;
+  // Resize chart so it fills the now-visible container
+  const chartMap = ['cRR',null,'c2','c1',null,'c3a','c3b','c3','c4','c5','c6','c7','c8'];
+  const cKey = chartMap[currentSlide];
+  if (charts[cKey]) setTimeout(() => charts[cKey].resize(), 30);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') goToSlide(currentSlide + 1);
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   goToSlide(currentSlide - 1);
+});
+
+// Init all charts after DOM is ready
+initAllCharts();
+</script>
+</body>
+</html>
